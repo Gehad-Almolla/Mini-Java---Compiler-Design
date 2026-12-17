@@ -12,7 +12,8 @@ PARS = {
     "(": "LPAR", ")": "RPAR",
     "{": "LCUR", "}": "RCUR",
     "[": "LSQU", "]": "RSQU",
-    ";": "SEMICOLON", ",": "COMMA", ".": "DOT",
+    ";": "SEMICOLON", ":": "COLON",
+      ",": "COMMA", ".": "DOT",
 }
 
 

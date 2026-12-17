@@ -33,3 +33,4 @@ class TestInvalidChar {
 class TestUnclosedComment {
     int a = 1;
 }
+*/
