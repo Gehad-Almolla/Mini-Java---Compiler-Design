@@ -62,7 +62,7 @@ def parse_variable_declaration(parser, consume_semicolon=None):
 
     token = parser.expect("IDENTIFIER")
     if token is not None:
-        node.add(ParseNode("Identifier", token.lexeme))
+        node.add(ParseNode("Identifier", token.lexeme, token.line, token.col))
 
     if parser.match("ASSIGN"):
         initializer = ParseNode("Initializer")
@@ -86,7 +86,7 @@ def parse_assignment(parser, consume_semicolon=None):
 
     operator = parser.expect("ASSIGN")
     if operator is not None:
-        node.add(ParseNode("AssignmentOperator", operator.lexeme))
+        node.add(ParseNode("AssignmentOperator", operator.lexeme, operator.line, operator.col))
 
     node.add(parse_expression(parser))
 
@@ -101,7 +101,7 @@ def parse_return_statement(parser):
 
     token = parser.expect("RETURN")
     if token is not None:
-        node.add(ParseNode("Keyword", token.lexeme))
+        node.add(ParseNode("Keyword", token.lexeme, token.line, token.col))
 
     if _current_type(parser) != "SEMICOLON":
         node.add(parse_expression(parser))

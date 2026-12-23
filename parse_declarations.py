@@ -50,7 +50,7 @@ def _type_failed(type_node):
 
 def _leaf(token, name):
     """Make a leaf ParseNode from a consumed token (None-safe)."""
-    return ParseNode(name, token.lexeme) if token is not None else ParseNode(name, "<missing>")
+    return ParseNode(name, token.lexeme, token.line, token.col) if token is not None else ParseNode(name, "<missing>")
 
 
 def _block(parser):
@@ -91,7 +91,7 @@ def parse_modifiers(parser):
             _dup_modifier(parser, tok)
         seen.add(tok.type)
         parser.advance()
-        node.children.append(ParseNode("Modifier", tok.lexeme))
+        node.children.append(ParseNode("Modifier", tok.lexeme, tok.line, tok.col))
     return node
 
 
@@ -108,12 +108,12 @@ def parse_type(parser, allow_void=False):
     t = _cur_type(parser)
 
     if t == "VOID" and allow_void:
-        node.children.append(ParseNode("VOID", parser.current().lexeme))
+        node.children.append(ParseNode("VOID", parser.current().lexeme, parser.current().line, parser.current().col))
         parser.advance()
         return node
 
     if t in TYPE_TOKENS:
-        node.children.append(ParseNode(t, parser.current().lexeme))
+        node.children.append(ParseNode(t, parser.current().lexeme, parser.current().line, parser.current().col))
         parser.advance()
     else:
         _report(parser, "a type (int, float, boolean, char, String)"

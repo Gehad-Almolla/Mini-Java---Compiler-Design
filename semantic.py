@@ -55,12 +55,14 @@ class SemanticAnalyzer(DeclarationMixin, StatementMixin, ExpressionMixin, Output
             self.current_method = None
             self.method_scope = None
             self.class_scopes = {}
+            self.class_scopes_by_name = {}
             self.method_symbols = {}
             self.node_types = {}
             self.node_symbols = {}
             self._locations = self._make_location_index()
             self._used_locations = {}
             self._node_locations = {}
+            self.current_field_symbol = None
             # Small predefined environment for the console-output expression already
             # accepted by the Phase 2 grammar (System.out.println(...)).
             self.system_symbol = Symbol("System", "class", "System", "global", 0, 0)
@@ -89,7 +91,8 @@ class SemanticAnalyzer(DeclarationMixin, StatementMixin, ExpressionMixin, Output
                 return result
             # Prefer token-type-aware locations for the common identifier/literal leaves.
             typemap = {"Identifier": "IDENTIFIER", "NumberLiteral": "NUMBER",
-                       "StringLiteral": "STRING", "BooleanLiteral": "BOOLEAN"}
+                       "StringLiteral": "STRING", "BooleanLiteral": "BOOLEAN",
+                       "MethodCall": "IDENTIFIER", "FieldAccess": "IDENTIFIER"}
             key = (typemap.get(node.name), str(node.value))
             if key[0] is None:
                 # Type and keyword leaves have lexer token names as their node names.
@@ -186,6 +189,7 @@ class SemanticAnalyzer(DeclarationMixin, StatementMixin, ExpressionMixin, Output
                     if ident: self.node_symbols[id(ident)] = sym; self.node_types[id(ident)] = name
                 cls_scope = Scope(name, "class", self.global_scope)
                 self.class_scopes[id(class_node)] = cls_scope
+                self.class_scopes_by_name[name] = cls_scope
                 body = self._find_child(class_node, "ClassBody")
                 if not body:
                     continue

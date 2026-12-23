@@ -12,7 +12,7 @@ def parse_if_statement(parser):
 
     tok = parser.expect("IF")
     if tok is not None:
-        node.add(ParseNode("Keyword", tok.lexeme))
+        node.add(ParseNode("Keyword", tok.lexeme, tok.line, tok.col))
 
     parser.expect("LPAR")
     node.add(parse_expression(parser))
@@ -34,7 +34,7 @@ def parse_while_statement(parser):
 
     tok = parser.expect("WHILE")
     if tok is not None:
-        node.add(ParseNode("Keyword", tok.lexeme))
+        node.add(ParseNode("Keyword", tok.lexeme, tok.line, tok.col))
 
     parser.expect("LPAR")
     node.add(parse_expression(parser))
@@ -87,7 +87,7 @@ def parse_for_statement(parser):
 
     tok = parser.expect("FOR")
     if tok is not None:
-        node.add(ParseNode("Keyword", tok.lexeme))
+        node.add(ParseNode("Keyword", tok.lexeme, tok.line, tok.col))
 
     parser.expect("LPAR")
 

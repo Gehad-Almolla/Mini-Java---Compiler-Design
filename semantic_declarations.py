@@ -29,7 +29,10 @@ class DeclarationMixin:
             sym = self.current_scope.entries.get(ident.value) if ident else None
             init = self._find_child(node, "Initializer")
             if init and init.children and sym:
+                previous_field = self.current_field_symbol
+                self.current_field_symbol = sym
                 actual = self._expr(init.children[0])
+                self.current_field_symbol = previous_field
                 if not self._compatible(sym.data_type, actual):
                     self.error(f"type mismatch: field '{sym.name}' is declared as {sym.data_type}, but initializer has type {actual}", init.children[0])
 
@@ -62,19 +65,29 @@ class DeclarationMixin:
             self.method_scope = None
 
         def _definitely_returns(self, node):
+            """Conservative control-flow check: every reachable path must return."""
+            if node is None:
+                return False
             if node.name == "ReturnStatement":
                 return True
-            if node.name == "Block":
-                sl = self._find_child(node, "StatementList")
-                return bool(sl and sl.children and self._definitely_returns(sl.children[-1]))
+            if node.name in ("Block", "StatementList"):
+                sl = self._find_child(node, "StatementList") if node.name == "Block" else node
+                if not sl:
+                    return False
+                # A sequence definitely returns once any statement before the end
+                # unconditionally terminates all paths through that sequence.
+                return any(self._definitely_returns(stmt) for stmt in sl.children)
             if node.name == "IfStatement":
-                branches = [c for c in node.children if c.name in ("Block", "IfStatement", "WhileStatement", "ForStatement", "Assignment", "ReturnStatement", "VariableDeclaration", "ExpressionStatement")]
+                branches = [c for c in node.children
+                            if c.name not in ("Keyword", "Expression", "ElseBranch")]
                 else_node = self._find_child(node, "ElseBranch")
-                return bool(else_node and len(branches) >= 1 and self._definitely_returns(branches[0]) and self._definitely_returns(else_node.children[0]))
-            if node.name == "ElseBranch" and node.children:
-                return self._definitely_returns(node.children[0])
-            if node.name == "StatementList":
-                return bool(node.children and self._definitely_returns(node.children[-1]))
+                return (len(branches) == 1 and else_node is not None
+                        and bool(else_node.children)
+                        and self._definitely_returns(branches[0])
+                        and self._definitely_returns(else_node.children[0]))
+            if node.name == "ElseBranch":
+                return bool(node.children) and self._definitely_returns(node.children[0])
+            # Loops are not assumed to execute, even if their body returns.
             return False
 
         def _block_location(self, block):

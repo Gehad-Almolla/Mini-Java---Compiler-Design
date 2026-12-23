@@ -10,7 +10,7 @@ class StatementMixin:
                     target, value = node.children[0], node.children[2]
                     target_type = self._lvalue(target)
                     value_type = self._expr(value)
-                    if not self._compatible(target_type, value_type):
+                    if target_type != ERROR_TYPE and value_type != ERROR_TYPE and not self._compatible(target_type, value_type):
                         self.error(f"assignment type mismatch: target has type {target_type}, expression has type {value_type}", value)
             elif node.name == "ReturnStatement":
                 expr = next((c for c in node.children if c.name == "Expression"), None)
@@ -21,7 +21,7 @@ class StatementMixin:
                     self.error(f"method must return a value of type {expected}", node)
                 elif expr:
                     actual = self._expr(expr)
-                    if not self._compatible(expected, actual):
+                    if actual != ERROR_TYPE and not self._compatible(expected, actual):
                         self.error(f"return type mismatch: method expects {expected}, but expression has type {actual}", expr)
             elif node.name == "ExpressionStatement":
                 if node.children: self._expr(node.children[0])

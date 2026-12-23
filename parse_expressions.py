@@ -51,7 +51,7 @@ def _parse_binary(parser, level):
             return left
         parser.advance()
         right = _parse_binary(parser, level + 1)
-        node = ParseNode("BinaryExpression", tok.lexeme)
+        node = ParseNode("BinaryExpression", tok.lexeme, tok.line, tok.col)
         node.children.append(left)
         node.children.append(right)
         left = node
@@ -64,7 +64,7 @@ def _parse_unary(parser):
     is_sign = tok is not None and tok.type == "MATHOP" and tok.lexeme in ("-", "+")
     if is_not or is_sign:
         parser.advance()
-        node = ParseNode("UnaryExpression", tok.lexeme)
+        node = ParseNode("UnaryExpression", tok.lexeme, tok.line, tok.col)
         node.children.append(_parse_unary(parser))
         return node
     return _parse_postfix(parser)
@@ -86,12 +86,12 @@ def _parse_postfix(parser):
                 return node                       # error already reported
             tok = parser.current()
             if tok is not None and tok.type == "LPAR":
-                call = ParseNode("MethodCall", name.lexeme)
+                call = ParseNode("MethodCall", name.lexeme, name.line, name.col)
                 call.children.append(node)        # the object the method is called on
                 call.children.append(_parse_arguments(parser))
                 node = call
             else:
-                field = ParseNode("FieldAccess", name.lexeme)
+                field = ParseNode("FieldAccess", name.lexeme, name.line, name.col)
                 field.children.append(node)
                 node = field
         else:
@@ -107,22 +107,22 @@ def _parse_primary(parser):
 
     if tok.type == "NUMBER":
         parser.advance()
-        return ParseNode("NumberLiteral", tok.lexeme)
+        return ParseNode("NumberLiteral", tok.lexeme, tok.line, tok.col)
     if tok.type == "STRING":
         parser.advance()
-        return ParseNode("StringLiteral", tok.lexeme)
+        return ParseNode("StringLiteral", tok.lexeme, tok.line, tok.col)
     if tok.type == "BOOLEAN":
         parser.advance()
-        return ParseNode("BooleanLiteral", tok.lexeme)
+        return ParseNode("BooleanLiteral", tok.lexeme, tok.line, tok.col)
 
     if tok.type == "IDENTIFIER":
         parser.advance()
         nxt = parser.current()
         if nxt is not None and nxt.type == "LPAR":    # name(args) with no object
-            call = ParseNode("MethodCall", tok.lexeme)
+            call = ParseNode("MethodCall", tok.lexeme, tok.line, tok.col)
             call.children.append(_parse_arguments(parser))
             return call
-        return ParseNode("Identifier", tok.lexeme)
+        return ParseNode("Identifier", tok.lexeme, tok.line, tok.col)
 
     if tok.type == "LPAR":
         parser.advance()

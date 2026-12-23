@@ -1,9 +1,11 @@
 # Member 5: the tree node used by every parsing function.
 
 class ParseNode:
-    def __init__(self, name, value=None):
+    def __init__(self, name, value=None, line=None, col=None):
         self.name = name
         self.value = value
+        self.line = line
+        self.col = col
         self.children = []
 
     def add(self, child):
