@@ -10,6 +10,9 @@ def synchronize(parser, start):
     start = position where the broken statement began."""
     if parser.pos == start:         # always move, so we never loop forever
         parser.advance()
+    # missing ';' case: the error token already starts the next line, so resume here
+    if parser.current() is not None and parser.current().line > parser.tokens[parser.pos - 1].line:
+        return
     while parser.current() is not None:
         previous = parser.tokens[parser.pos - 1]
         token = parser.current()

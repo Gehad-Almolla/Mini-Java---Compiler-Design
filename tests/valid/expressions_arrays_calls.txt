@@ -1,0 +1,24 @@
+class Shapes {
+    public static int count = 0;
+    String[] names;
+    boolean flag = !done && true;
+    char c = 'x';
+    int area(int w, int h) {
+        return w * h;
+    }
+    void nothing() { return; }
+    public static void main(String[] args) {
+        int[] a = foo(1, 2 + 3);
+        a[0] = 5;
+        a[i + 1] = a[i] * 2;
+        System.out.println("n = " + a[0]);
+        for (int i = 0; i < 3; i = i + 1) {
+            for (j = 0; j < i; j = j + 1) { count = count + 1; }
+        }
+        for (i = 0; i < n; i = i + 1)
+            sum = sum + i;
+        while (!(x >= 3 || y)) x = x - 1;
+        obj.run().stop();
+    }
+}
+class Other { int v; }

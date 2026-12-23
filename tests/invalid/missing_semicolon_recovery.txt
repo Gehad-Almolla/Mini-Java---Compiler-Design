@@ -1,0 +1,9 @@
+class A {
+    void f() {
+        x = 3
+        y = ;
+        int z = 1;
+        w = 2
+        u = (1 +;
+    }
+}

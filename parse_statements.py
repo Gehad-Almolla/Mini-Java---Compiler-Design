@@ -81,9 +81,8 @@ def parse_assignment(parser, consume_semicolon=None):
     if consume_semicolon is None:
         consume_semicolon = not _inside_for_header(parser)
 
-    token = parser.expect("IDENTIFIER")
-    if token is not None:
-        node.add(ParseNode("Identifier", token.lexeme))
+    # target can be x, a[i] or obj.field: parse it as an expression (stops before '=')
+    node.add(parse_expression(parser))
 
     operator = parser.expect("ASSIGN")
     if operator is not None:
