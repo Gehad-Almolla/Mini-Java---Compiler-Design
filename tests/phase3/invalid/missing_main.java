@@ -1,0 +1,5 @@
+class NoEntryPoint {
+    public int helper() {
+        return 1;
+    }
+}
