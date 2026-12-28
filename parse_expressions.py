@@ -19,6 +19,7 @@
 
 from parse_tree import ParseNode
 
+# Operator levels are ordered from lowest to highest precedence.
 # (token type, operators) for each binary level, lowest precedence first
 BINARY_LEVELS = [
     ("LOGOP", {"||"}),
@@ -30,6 +31,7 @@ BINARY_LEVELS = [
 ]
 
 
+# Start parsing an expression and wrap its result in one node.
 def parse_expression(parser):
     """Expression -> OrExpr.  Returns an 'Expression' node wrapping the result."""
     node = ParseNode("Expression")
@@ -37,14 +39,18 @@ def parse_expression(parser):
     return node
 
 
+# Parse binary operators using the precedence levels above.
 def _parse_binary(parser, level):
     """One loop handles every binary level: parse the next-higher level,
     then keep folding  left op right  to the left (left associativity)."""
+        # The last level is where unary and postfix expressions are parsed.
     if level == len(BINARY_LEVELS):
         return _parse_unary(parser)
 
+        # Parse the tighter expression first, then combine matching operators.
     token_type, operators = BINARY_LEVELS[level]
     left = _parse_binary(parser, level + 1)
+        # Keep combining operators at this level from left to right.
     while True:
         tok = parser.current()
         if tok is None or tok.type != token_type or tok.lexeme not in operators:
@@ -57,6 +63,7 @@ def _parse_binary(parser, level):
         left = node
 
 
+# Handle unary operators such as !, - and +.
 def _parse_unary(parser):
     """Unary -> ('!' | '-' | '+') Unary | Postfix"""
     tok = parser.current()
@@ -70,16 +77,19 @@ def _parse_unary(parser):
     return _parse_postfix(parser)
 
 
+# Handle array indexing, field access, and object method calls.
 def _parse_postfix(parser):
     """Primary followed by any number of  [index]  or  .name  or  .name(args)."""
     node = _parse_primary(parser)
     while True:
+                    # Build an array access node with its object and index.
         if parser.match("LSQU"):
             access = ParseNode("ArrayAccess")
             access.children.append(node)
             access.children.append(parse_expression(parser))
             parser.expect("RSQU")
             node = access
+                    # A dot means field access or a method call.
         elif parser.match("DOT"):
             name = parser.expect("IDENTIFIER")
             if name is None:
@@ -98,6 +108,7 @@ def _parse_postfix(parser):
             return node
 
 
+# Parse the basic parts of an expression: literals, names, calls, and groups.
 def _parse_primary(parser):
     """Literals, identifiers, plain method calls and parenthesized expressions."""
     tok = parser.current()
@@ -105,6 +116,7 @@ def _parse_primary(parser):
         parser.report_error("an expression", None)
         return ParseNode("Error", "<missing expression>")
 
+        # Numeric, string, and Boolean literals become leaf nodes.
     if tok.type == "NUMBER":
         parser.advance()
         return ParseNode("NumberLiteral", tok.lexeme, tok.line, tok.col)
@@ -115,6 +127,7 @@ def _parse_primary(parser):
         parser.advance()
         return ParseNode("BooleanLiteral", tok.lexeme, tok.line, tok.col)
 
+        # An identifier followed by '(' is a normal method call.
     if tok.type == "IDENTIFIER":
         parser.advance()
         nxt = parser.current()
@@ -124,6 +137,7 @@ def _parse_primary(parser):
             return call
         return ParseNode("Identifier", tok.lexeme, tok.line, tok.col)
 
+        # Parentheses contain another full expression.
     if tok.type == "LPAR":
         parser.advance()
         group = ParseNode("ParenExpression")
@@ -136,6 +150,7 @@ def _parse_primary(parser):
     return ParseNode("Error", "<missing expression>")
 
 
+# Parse zero or more comma-separated method arguments.
 def _parse_arguments(parser):
     """Arguments -> '(' [ Expression { ',' Expression } ] ')'  (current token is '(').
     Kept here because method calls live inside expressions - see note to Member 3."""
