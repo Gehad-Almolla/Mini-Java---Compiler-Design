@@ -1,7 +1,7 @@
 # Shared Parser object: owns the token list, the cursor and the error list.
 # Every parsing function (all members) receives this same object.
 
-# Human-readable names for tokens expected by the parser.
+# readable names for tokens expected by the parser.
 # How expected tokens are shown in error messages
 EXPECTED_TEXT = {
     "SEMICOLON": "';'", "COMMA": "','", "DOT": "'.'", "ASSIGN": "'='",
